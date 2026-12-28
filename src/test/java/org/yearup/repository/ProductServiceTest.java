@@ -27,7 +27,11 @@ class ProductServiceTest {
     private ProductService productService;
 
     private Product product(int id, String name, String price, int categoryId, String subCategory) {
-        return new Product(id, name, new BigDecimal(price), categoryId, "", subCategory, 0, false, "");
+        return product(id, name, price, categoryId, subCategory, false);
+    }
+
+    private Product product(int id, String name, String price, int categoryId, String subCategory, boolean featured) {
+        return new Product(id, name, new BigDecimal(price), categoryId, "", subCategory, 0, featured, "");
     }
 
     @Test
@@ -290,6 +294,46 @@ class ProductServiceTest {
 
         assertTrue(result.isEmpty());
         verify(productRepository).findByCategoryId(1);
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void search_returnsBothFeaturedAndNonFeaturedProducts_whenNoFiltersAreGiven() {
+        Product featured = product(1, "Miles Davis - Kind of Blue Vinyl", "18.00", 1, "Jazz", true);
+        Product nonFeatured = product(2, "Fleetwood Mac - Rumours Vinyl", "19.00", 1, "Rock", false);
+        when(productRepository.findAll()).thenReturn(List.of(featured, nonFeatured));
+
+        List<Product> result = productService.search(null, null, null, null);
+
+        assertEquals(List.of(featured, nonFeatured), result);
+        verify(productRepository).findAll();
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void search_returnsBothFeaturedAndNonFeaturedProducts_whenSearchingByCategoryId() {
+        Product featured = product(1, "Miles Davis - Kind of Blue Vinyl", "18.00", 1, "Jazz", true);
+        Product nonFeatured = product(2, "Fleetwood Mac - Rumours Vinyl", "19.00", 1, "Rock", false);
+        when(productRepository.findByCategoryId(1)).thenReturn(List.of(featured, nonFeatured));
+
+        List<Product> result = productService.search(1, null, null, null);
+
+        assertEquals(List.of(featured, nonFeatured), result);
+        verify(productRepository).findByCategoryId(1);
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void search_ignoresFeaturedStatus_whenFilteringByPriceAndSubCategory() {
+        Product featured = product(1, "The Beatles - Abbey Road Vinyl", "18.00", 1, "Rock", true);
+        Product nonFeatured = product(2, "Led Zeppelin IV Vinyl", "25.00", 1, "Rock", false);
+        Product featuredButTooPricy = product(3, "Queen - A Night at the Opera Vinyl", "30.00", 1, "Rock", true);
+        when(productRepository.findAll()).thenReturn(List.of(featured, nonFeatured, featuredButTooPricy));
+
+        List<Product> result = productService.search(null, new BigDecimal("18.00"), new BigDecimal("25.00"), "Rock");
+
+        assertEquals(List.of(featured, nonFeatured), result);
+        verify(productRepository).findAll();
         verifyNoMoreInteractions(productRepository);
     }
 }
