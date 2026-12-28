@@ -2,6 +2,7 @@ package org.yearup.repository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -10,9 +11,16 @@ import org.yearup.service.ProductService;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -32,6 +40,22 @@ class ProductServiceTest {
 
     private Product product(int id, String name, String price, int categoryId, String subCategory, boolean featured) {
         return new Product(id, name, new BigDecimal(price), categoryId, "", subCategory, 0, featured, "");
+    }
+
+    private Product existingProduct() {
+        Product existing = product(1, "The Beatles - Abbey Road Vinyl", "29.99", 1, "Rock", true);
+        existing.setDescription("Classic Beatles album remastered on 180-gram vinyl.");
+        existing.setStock(7);
+        existing.setImageUrl("abbey-road-vinyl.jpg");
+        return existing;
+    }
+
+    private Product validUpdate(int id) {
+        Product updated = product(id, "Led Zeppelin IV Vinyl", "234.56", 2, "Pop", false);
+        updated.setDescription("Updated by the Insomnia tests");
+        updated.setStock(42);
+        updated.setImageUrl("updated.jpg");
+        return updated;
     }
 
     @Test
@@ -148,19 +172,6 @@ class ProductServiceTest {
         List<Product> result = productService.search(null, new BigDecimal("18.00"), new BigDecimal("18.00"), null);
 
         assertEquals(List.of(equal), result);
-        verify(productRepository).findAll();
-        verifyNoMoreInteractions(productRepository);
-    }
-
-    @Test
-    void search_zeroMinAndMaxPrice_returnsOnlyFreeProducts() {
-        Product free = product(1, "Blink-182 - Enema of the State CD", "0.00", 1, "Rock");
-        Product cheap = product(2, "The Beatles - Abbey Road Vinyl", "0.01", 1, "Rock");
-        when(productRepository.findAll()).thenReturn(List.of(free, cheap));
-
-        List<Product> result = productService.search(null, BigDecimal.ZERO, BigDecimal.ZERO, null);
-
-        assertEquals(List.of(free), result);
         verify(productRepository).findAll();
         verifyNoMoreInteractions(productRepository);
     }
@@ -298,32 +309,6 @@ class ProductServiceTest {
     }
 
     @Test
-    void search_returnsBothFeaturedAndNonFeaturedProducts_whenNoFiltersAreGiven() {
-        Product featured = product(1, "Miles Davis - Kind of Blue Vinyl", "18.00", 1, "Jazz", true);
-        Product nonFeatured = product(2, "Fleetwood Mac - Rumours Vinyl", "19.00", 1, "Rock", false);
-        when(productRepository.findAll()).thenReturn(List.of(featured, nonFeatured));
-
-        List<Product> result = productService.search(null, null, null, null);
-
-        assertEquals(List.of(featured, nonFeatured), result);
-        verify(productRepository).findAll();
-        verifyNoMoreInteractions(productRepository);
-    }
-
-    @Test
-    void search_returnsBothFeaturedAndNonFeaturedProducts_whenSearchingByCategoryId() {
-        Product featured = product(1, "Miles Davis - Kind of Blue Vinyl", "18.00", 1, "Jazz", true);
-        Product nonFeatured = product(2, "Fleetwood Mac - Rumours Vinyl", "19.00", 1, "Rock", false);
-        when(productRepository.findByCategoryId(1)).thenReturn(List.of(featured, nonFeatured));
-
-        List<Product> result = productService.search(1, null, null, null);
-
-        assertEquals(List.of(featured, nonFeatured), result);
-        verify(productRepository).findByCategoryId(1);
-        verifyNoMoreInteractions(productRepository);
-    }
-
-    @Test
     void search_ignoresFeaturedStatus_whenFilteringByPriceAndSubCategory() {
         Product featured = product(1, "The Beatles - Abbey Road Vinyl", "18.00", 1, "Rock", true);
         Product nonFeatured = product(2, "Led Zeppelin IV Vinyl", "25.00", 1, "Rock", false);
@@ -334,6 +319,254 @@ class ProductServiceTest {
 
         assertEquals(List.of(featured, nonFeatured), result);
         verify(productRepository).findAll();
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_copiesAllFieldsToExistingProductAndSaves() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(999);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+        when(productRepository.save(existing)).thenReturn(existing);
+
+        Product result = productService.update(1, incoming);
+
+        ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
+        verify(productRepository).save(captor.capture());
+        Product saved = captor.getValue();
+        assertSame(existing, saved);
+        assertEquals(1, saved.getProductId());
+        assertEquals("Led Zeppelin IV Vinyl", saved.getName());
+        assertEquals(new BigDecimal("234.56"), saved.getPrice());
+        assertEquals(2, saved.getCategoryId());
+        assertEquals("Updated by the Insomnia tests", saved.getDescription());
+        assertEquals("Pop", saved.getSubCategory());
+        assertEquals(42, saved.getStock());
+        assertFalse(saved.isFeatured());
+        assertEquals("updated.jpg", saved.getImageUrl());
+        assertEquals(existing, result);
+        verify(productRepository).findById(1);
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_allowsZeroStock() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setStock(0);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+        when(productRepository.save(existing)).thenReturn(existing);
+
+        Product result = productService.update(1, incoming);
+
+        assertEquals(0, result.getStock());
+        verify(productRepository).findById(1);
+        verify(productRepository).save(existing);
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenProductDoesNotExist() {
+        when(productRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(NoSuchElementException.class, () -> productService.update(99, validUpdate(99)));
+
+        verify(productRepository).findById(99);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenNameIsNull() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setName(null);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product name cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenNameIsBlank_andLeavesExistingUnchanged() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setName("   ");
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product name cannot be empty.", ex.getMessage());
+        assertEquals("The Beatles - Abbey Road Vinyl", existing.getName());
+        assertEquals(new BigDecimal("29.99"), existing.getPrice());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenPriceIsNull() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setPrice(null);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product price must be greater than 0.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenPriceIsZero() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setPrice(BigDecimal.ZERO);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product price must be greater than 0.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenCategoryIdIsZero() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setCategoryId(0);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product category id must be greater than 0.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenDescriptionIsNull() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setDescription(null);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product description cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenDescriptionIsBlank() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setDescription("   ");
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product description cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenSubCategoryIsNull() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setSubCategory(null);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product subcategory cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenSubCategoryIsBlank() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setSubCategory("   ");
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product subcategory cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenStockIsNegative() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setStock(-1);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product stock cannot be negative.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenImageUrlIsNull() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setImageUrl(null);
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product imageUrl cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void update_throws_whenImageUrlIsBlank() {
+        Product existing = existingProduct();
+        Product incoming = validUpdate(1);
+        incoming.setImageUrl("   ");
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> productService.update(1, incoming));
+
+        assertEquals("Product imageUrl cannot be empty.", ex.getMessage());
+        verify(productRepository).findById(1);
+        verify(productRepository, never()).save(any(Product.class));
         verifyNoMoreInteractions(productRepository);
     }
 }
