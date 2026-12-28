@@ -43,13 +43,56 @@ public class ProductService {
 
     public Product update(int productId, Product product) {
         Product existing = productRepository.findById(productId).orElseThrow();
+
+        // Check name
+        if (product.getName() == null
+                || product.getName().isBlank()) {
+            throw new IllegalArgumentException("Product name cannot be empty.");
+        }
+
+        // Check price
+        if (product.getPrice() == null
+                || product.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Product price must be greater than 0.");
+        }
+
+        // Check categoryId
+        if (product.getCategoryId() <= 0) {
+            throw new IllegalArgumentException("Product category id must be greater than 0.");
+        }
+
+        // Check description
+        if (product.getDescription() == null
+                || product.getDescription().isBlank()) {
+            throw new IllegalArgumentException("Product description cannot be empty.");
+        }
+
+        // Check subCategory
+        if (product.getSubCategory() == null
+                || product.getSubCategory().isBlank()) {
+            throw new IllegalArgumentException("Product subcategory cannot be empty.");
+        }
+
+        // Check stock
+        if (product.getStock() < 0) {
+            throw new IllegalArgumentException("Product stock cannot be negative.");
+        }
+
+        // Check imageUrl
+        if (product.getImageUrl() == null
+                || product.getImageUrl().isBlank()) {
+            throw new IllegalArgumentException("Product imageUrl cannot be empty.");
+        }
+
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
         existing.setCategoryId(product.getCategoryId());
         existing.setDescription(product.getDescription());
         existing.setSubCategory(product.getSubCategory());
+        existing.setStock(product.getStock());
         existing.setFeatured(product.isFeatured());
         existing.setImageUrl(product.getImageUrl());
+
         return productRepository.save(existing);
     }
 
