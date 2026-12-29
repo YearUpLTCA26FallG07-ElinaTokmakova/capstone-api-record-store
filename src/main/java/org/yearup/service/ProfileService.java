@@ -14,8 +14,20 @@ public class ProfileService
         this.profileRepository = profileRepository;
     }
 
+    /**
+     * Create user profile record when a user registers for an account
+     *
+     * @param profile
+     * @return
+     */
     public Profile create(Profile profile)
     {
         return profileRepository.save(profile);
+    }
+
+    public Profile getByUserId (int userId) {
+
+        return profileRepository.findByUserId(userId);
+
     }
 }
