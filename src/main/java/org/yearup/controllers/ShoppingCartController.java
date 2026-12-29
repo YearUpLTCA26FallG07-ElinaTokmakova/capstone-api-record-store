@@ -1,17 +1,14 @@
 package org.yearup.controllers;
 
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
 import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
 import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
-
 import java.security.Principal;
 import java.util.NoSuchElementException;
 
@@ -19,7 +16,7 @@ import java.util.NoSuchElementException;
 @RequestMapping("cart")
 @CrossOrigin
 public class ShoppingCartController {
-    // a shopping cart controller depends on the service layer
+
     private final ShoppingCartService shoppingCartService;
     private final UserService userService;
 
@@ -55,7 +52,7 @@ public class ShoppingCartController {
         try {
             ShoppingCart cart = shoppingCartService.addProductToCart(userId, productId);
             return ResponseEntity.status(HttpStatus.CREATED).body(cart);
-        } catch (Exception e) {
+        } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
@@ -65,12 +62,9 @@ public class ShoppingCartController {
      *
      * @param principal currently logged-in user
      * @param productId product id to update in cart from url
-     * @param item request body, only quantity
+     * @param item      request body, only quantity
      * @return updated cart (200 OK)
      */
-    // add a PUT method to update an existing product in the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
-    // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
     @PutMapping("/products/{productId}")
     public ResponseEntity<ShoppingCart> updateProductQuantity(Principal principal,
                                                               @PathVariable int productId,
@@ -78,11 +72,14 @@ public class ShoppingCartController {
         int userId = getCurrentUserId(principal);
 
         try {
+
             int quantity = item.getQuantity();
             ShoppingCart cart = shoppingCartService.updateCartItemQuantity(userId, productId, quantity);
-
             return ResponseEntity.ok(cart);
-        } catch (Exception e) {
+
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
@@ -108,6 +105,7 @@ public class ShoppingCartController {
      *
      * @param principal currently logged-in user
      * @return userId used for finding cart in database
+     * @throws ResponseStatusException 401 Unauthorized if not logged-in
      */
     private int getCurrentUserId(Principal principal) {
         if (principal == null) {
