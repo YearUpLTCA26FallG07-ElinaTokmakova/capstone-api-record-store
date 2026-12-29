@@ -42,6 +42,9 @@ public class ShoppingCartService {
             // Get product
             int productId = item.getProductId();
             Product product = productService.getById(productId);
+            if (product == null) {
+                continue;
+            }
 
             // Create shopping cart item with product and quantity
             ShoppingCartItem shoppingCartItem = new ShoppingCartItem();
@@ -63,6 +66,10 @@ public class ShoppingCartService {
      * @return updated cart
      */
     public ShoppingCart addProductToCart(int userId, int productId) {
+
+        if (productService.getById(productId) == null) {
+            throw new NoSuchElementException("Product not found.");
+        }
 
         CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
@@ -93,7 +100,15 @@ public class ShoppingCartService {
      */
     public ShoppingCart updateCartItemQuantity(int userId, int productId, int quantity) {
 
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0.");
+        }
+
         CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        if (existing == null) {
+            throw new NoSuchElementException("Product not in cart.");
+        }
 
         existing.setQuantity(quantity);
         shoppingCartRepository.save(existing);
