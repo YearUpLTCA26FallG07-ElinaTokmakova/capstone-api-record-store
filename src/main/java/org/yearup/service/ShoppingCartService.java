@@ -1,5 +1,7 @@
 package org.yearup.service;
 
+import jakarta.transaction.Transactional;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.yearup.models.CartItem;
 import org.yearup.models.Product;
@@ -72,5 +74,10 @@ public class ShoppingCartService {
         }
 
         return getByUserId(userId);
+    }
+
+    @Transactional
+    public void clearCart(int userId) {
+        shoppingCartRepository.deleteByUserId(userId);
     }
 }
