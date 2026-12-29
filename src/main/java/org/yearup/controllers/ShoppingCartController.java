@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
 import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
@@ -51,15 +52,33 @@ public class ShoppingCartController {
     // add a PUT method to update an existing product in the cart - the url should be
     // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
     // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
+    @PutMapping("/products/{productId}")
+    public ResponseEntity<ShoppingCart> updateProductQuantity(Principal principal,
+                                                              @PathVariable int productId,
+                                                              @RequestBody ShoppingCartItem item) {
+        int userId = getCurrentUserId(principal);
 
+        try {
+            int quantity = item.getQuantity();
+            ShoppingCart cart = shoppingCartService.updateCartItemQuantity(userId, productId, quantity);
 
-    // add a DELETE method to clear all products from the current users cart
-    // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+            return ResponseEntity.ok(cart);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+    }
+
+    /**
+     * Clear all products from the current user's cart
+     *
+     * @param principal currently logged-in user
+     * @return empty shopping cart (200 OK)
+     */
     @DeleteMapping
     public ResponseEntity<ShoppingCart> deleteCart(Principal principal) {
 
         int userId = getCurrentUserId(principal);
-                shoppingCartService.clearCart(userId);
+        shoppingCartService.clearCart(userId);
         ShoppingCart cart = shoppingCartService.getByUserId(userId);
 
         return ResponseEntity.ok(cart);

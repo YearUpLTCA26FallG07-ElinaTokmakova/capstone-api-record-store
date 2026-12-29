@@ -10,6 +10,7 @@ import org.yearup.models.ShoppingCartItem;
 import org.yearup.repository.ShoppingCartRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class ShoppingCartService {
@@ -55,8 +56,6 @@ public class ShoppingCartService {
 
     public ShoppingCart addProductToCart(int userId, int productId) {
 
-        ShoppingCart cart = getByUserId(userId);
-
         CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
         // If product is already in cart
@@ -72,6 +71,17 @@ public class ShoppingCartService {
 
             shoppingCartRepository.save(added);
         }
+
+        return getByUserId(userId);
+    }
+
+
+    public ShoppingCart updateCartItemQuantity(int userId, int productId, int quantity) {
+
+        CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        existing.setQuantity(quantity);
+        shoppingCartRepository.save(existing);
 
         return getByUserId(userId);
     }
