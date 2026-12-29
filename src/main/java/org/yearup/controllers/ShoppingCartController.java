@@ -12,6 +12,7 @@ import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
 
 import java.security.Principal;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("cart")
@@ -26,28 +27,25 @@ public class ShoppingCartController {
         this.userService = userService;
     }
 
-    // each method in this controller requires a Principal object as a parameter
+    // Each method in this controller requires a Principal object as a parameter
     @GetMapping
     public ShoppingCart getCart(Principal principal) {
-
         int userId = getCurrentUserId(principal);
-
         return shoppingCartService.getByUserId(userId);
     }
 
-    // add a POST method to add a product to the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be added)
-    // return the updated cart with status 201 Created
     @PostMapping("/products/{productId}")
     public ResponseEntity<ShoppingCart> addProductToCart(Principal principal,
                                                          @PathVariable int productId) {
 
         int userId = getCurrentUserId(principal);
 
-//        ShoppingCart cart = shoppingCartService.addProductToCart(userId, productId);
-
-//        return ResponseEntity.status(HttpStatus.CREATED).body(cart);
-        return null;
+        try {
+            ShoppingCart cart = shoppingCartService.addProductToCart(userId, productId);
+            return ResponseEntity.status(HttpStatus.CREATED).body(cart);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
     }
 
     // add a PUT method to update an existing product in the cart - the url should be
@@ -58,6 +56,11 @@ public class ShoppingCartController {
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
 
+    /**
+     * Helper method: Get user id for currently logged-in user
+     * @param principal
+     * @return userId
+     */
     private int getCurrentUserId(Principal principal) {
         if (principal == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

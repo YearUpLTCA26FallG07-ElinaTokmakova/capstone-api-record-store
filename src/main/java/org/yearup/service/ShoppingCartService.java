@@ -10,50 +10,67 @@ import org.yearup.repository.ShoppingCartRepository;
 import java.util.List;
 
 @Service
-public class ShoppingCartService
-{
+public class ShoppingCartService {
     // a shopping cart is built from cart rows plus a product lookup for each row
     private final ShoppingCartRepository shoppingCartRepository;
     private final ProductService productService;
 
-    public ShoppingCartService(ShoppingCartRepository shoppingCartRepository, ProductService productService)
-    {
+    public ShoppingCartService(ShoppingCartRepository shoppingCartRepository, ProductService productService) {
         this.shoppingCartRepository = shoppingCartRepository;
         this.productService = productService;
     }
 
     /**
-     * Loads current user's cart rows, looks up each product, and build the ShoppingCart
+     * Load current user's cart items, look up each product, and build the ShoppingCart
+     * @param userId currently logged-in user received from controller
      * @return built cart for current user, with all items added
      */
-    public ShoppingCart getByUserId(int userId)
-    {
+    public ShoppingCart getByUserId(int userId) {
+
         // Get all cart items for current user
         List<CartItem> cartItems = shoppingCartRepository.findByUserId(userId);
 
         // Create cart
         ShoppingCart cart = new ShoppingCart();
 
-         for (CartItem item : cartItems) {
+        for (CartItem item : cartItems) {
 
-             // Get product
-             int productId = item.getProductId();
-             Product product = productService.getById(productId);
+            // Get product
+            int productId = item.getProductId();
+            Product product = productService.getById(productId);
 
-             // Create shopping cart item with product and quantity
-             ShoppingCartItem shoppingCartItem = new ShoppingCartItem();
-             shoppingCartItem.setProduct(product);
-             shoppingCartItem.setQuantity(item.getQuantity());
+            // Create shopping cart item with product and quantity
+            ShoppingCartItem shoppingCartItem = new ShoppingCartItem();
+            shoppingCartItem.setProduct(product);
+            shoppingCartItem.setQuantity(item.getQuantity());
 
-             // Add shopping cart item to cart
-             cart.add(shoppingCartItem);
-         }
+            // Add shopping cart item to cart
+            cart.add(shoppingCartItem);
+        }
 
-         return cart;
+        return cart;
     }
 
-    // add additional methods here
-    public ShoppingCart addProductToCart(int productId) {
-        return null;
+    public ShoppingCart addProductToCart(int userId, int productId) {
+
+        ShoppingCart cart = getByUserId(userId);
+
+        CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        // If product is already in cart
+        if (existing != null) {
+            existing.setQuantity(existing.getQuantity() + 1);
+
+            shoppingCartRepository.save(existing);
+        } else {
+            CartItem added = new CartItem();
+            added.setUserId(userId);
+            added.setProductId(productId);
+            added.setQuantity(1);
+
+            shoppingCartRepository.save(added);
+        }
+
+        return getByUserId(userId);
     }
 }
