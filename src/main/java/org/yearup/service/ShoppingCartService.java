@@ -25,8 +25,9 @@ public class ShoppingCartService {
 
     /**
      * Load current user's cart items, look up each product, and build the ShoppingCart
-     * @param userId currently logged-in user received from controller
-     * @return built cart for current user, with all items added
+     *
+     * @param userId cart owner
+     * @return built cart for current user, empty or with already added items
      */
     public ShoppingCart getByUserId(int userId) {
 
@@ -54,6 +55,13 @@ public class ShoppingCartService {
         return cart;
     }
 
+    /**
+     * Add a product to the user's cart. Increase count by 1 if already  in the cart
+     *
+     * @param userId cart owner
+     * @param productId id of the product to add
+     * @return updated cart
+     */
     public ShoppingCart addProductToCart(int userId, int productId) {
 
         CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
@@ -75,7 +83,14 @@ public class ShoppingCartService {
         return getByUserId(userId);
     }
 
-
+    /**
+     * Update the quantity of a product that is already in the cart
+     *
+     * @param userId cart owner
+     * @param productId id of the product to update in cart
+     * @param quantity cart item quantity will be changed to this number
+     * @return updated cart
+     */
     public ShoppingCart updateCartItemQuantity(int userId, int productId, int quantity) {
 
         CartItem existing = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
@@ -86,6 +101,11 @@ public class ShoppingCartService {
         return getByUserId(userId);
     }
 
+    /**
+     * Delete all items in cart
+     *
+     * @param userId cart owner
+     */
     @Transactional
     public void clearCart(int userId) {
         shoppingCartRepository.deleteByUserId(userId);

@@ -20,25 +20,36 @@ import java.util.NoSuchElementException;
 @CrossOrigin
 public class ShoppingCartController {
     // a shopping cart controller depends on the service layer
-    private ShoppingCartService shoppingCartService;
-    private UserService userService;
+    private final ShoppingCartService shoppingCartService;
+    private final UserService userService;
 
     public ShoppingCartController(ShoppingCartService shoppingCartService, UserService userService) {
         this.shoppingCartService = shoppingCartService;
         this.userService = userService;
     }
 
-    // Each method in this controller requires a Principal object as a parameter
+    /**
+     * Get the current user's shopping cart
+     *
+     * @param principal currently logged-in user
+     * @return user's cart
+     */
     @GetMapping
     public ShoppingCart getCart(Principal principal) {
         int userId = getCurrentUserId(principal);
         return shoppingCartService.getByUserId(userId);
     }
 
+    /**
+     * Add a product to the current user's cart. Increase quantity by 1 if a product is already in the cart.
+     *
+     * @param principal currently logged-in user
+     * @param productId product id to add to cart from url
+     * @return updated cart (201 Created)
+     */
     @PostMapping("/products/{productId}")
     public ResponseEntity<ShoppingCart> addProductToCart(Principal principal,
                                                          @PathVariable int productId) {
-
         int userId = getCurrentUserId(principal);
 
         try {
@@ -49,6 +60,14 @@ public class ShoppingCartController {
         }
     }
 
+    /**
+     * Update quantity of a product that is already in the cart
+     *
+     * @param principal currently logged-in user
+     * @param productId product id to update in cart from url
+     * @param item request body, only quantity
+     * @return updated cart (200 OK)
+     */
     // add a PUT method to update an existing product in the cart - the url should be
     // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
     // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated; return the cart (200 OK)
@@ -87,7 +106,8 @@ public class ShoppingCartController {
     /**
      * Helper method: Get user id for currently logged-in user
      *
-     * @return userId
+     * @param principal currently logged-in user
+     * @return userId used for finding cart in database
      */
     private int getCurrentUserId(Principal principal) {
         if (principal == null) {
