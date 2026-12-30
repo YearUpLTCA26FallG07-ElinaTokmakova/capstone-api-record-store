@@ -1,9 +1,7 @@
 package org.yearup.service;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.yearup.models.CartItem;
-import org.yearup.models.Profile;
+import org.yearup.models.user.Profile;
 import org.yearup.repository.ProfileRepository;
 
 import java.util.NoSuchElementException;

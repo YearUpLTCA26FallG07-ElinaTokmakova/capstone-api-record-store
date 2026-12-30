@@ -1,4 +1,4 @@
-package org.yearup.models;
+package org.yearup.models.cart;
 
 import jakarta.persistence.*;
 

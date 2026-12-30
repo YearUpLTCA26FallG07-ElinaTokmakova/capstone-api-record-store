@@ -1,6 +1,7 @@
-package org.yearup.models;
+package org.yearup.models.cart;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.yearup.models.product.Product;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

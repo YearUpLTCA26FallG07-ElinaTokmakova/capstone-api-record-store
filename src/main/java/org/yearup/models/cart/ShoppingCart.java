@@ -1,7 +1,4 @@
-package org.yearup.models;
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+package org.yearup.models.cart;
 
 import java.math.BigDecimal;
 import java.util.HashMap;

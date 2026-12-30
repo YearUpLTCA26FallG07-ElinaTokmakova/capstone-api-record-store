@@ -1,4 +1,4 @@
-package org.yearup.models;
+package org.yearup.models.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.yearup.models.authentication.Authority;

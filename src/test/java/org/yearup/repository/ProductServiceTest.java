@@ -6,7 +6,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.yearup.models.Product;
+import org.yearup.models.product.Product;
 import org.yearup.service.ProductService;
 
 import java.math.BigDecimal;
