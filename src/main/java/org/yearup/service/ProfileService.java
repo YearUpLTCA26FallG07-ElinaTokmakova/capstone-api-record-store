@@ -1,5 +1,6 @@
 package org.yearup.service;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.yearup.models.CartItem;
 import org.yearup.models.Profile;
@@ -19,7 +20,7 @@ public class ProfileService {
      * Create user profile record when a user registers for an account
      *
      * @param profile
-     * @return
+     * @return created profile
      */
     public Profile create(Profile profile) {
         return profileRepository.save(profile);
@@ -38,24 +39,12 @@ public class ProfileService {
     /**
      * Update profile information
      *
-     * @param userId  currenty logged-in user
+     * @param userId  currently logged-in user
      * @param profile fields to be updated
      * @return updated user's profile
      */
     public Profile updateProfile(int userId, Profile profile) {
-        //         this.firstName = firstName;
-        //        this.lastName = lastName;
-        //        this.phone = phone;
-        //        this.email = email;
-        //        this.address = address;
-        //        this.city = city;
-        //        this.state = state;
-        //        this.zip = zip;
-        // // Check name
-        //        if (product.getName() == null
-        //                || product.getName().isBlank()) {
-        //            throw new IllegalArgumentException("Product name cannot be empty.");
-        //        }
+
         Profile existing = profileRepository.findByUserId(userId);
 
         if (existing == null) {
@@ -104,4 +93,9 @@ public class ProfileService {
 
         return profileRepository.save(existing);
     }
+
+    public void deleteProfile(int userId) {
+        profileRepository.deleteById(userId);
+    }
+
 }

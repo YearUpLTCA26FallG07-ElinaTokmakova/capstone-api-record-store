@@ -1,6 +1,7 @@
 package org.yearup.controllers;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -43,6 +44,14 @@ public class ProfileController {
         return profile;
     }
 
+
+    @PostMapping
+    public ResponseEntity<Profile> createProfile(@RequestBody Profile profile) {
+
+        Profile saved = profileService.create(profile);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
     /**
      * Update current user's profile
      *
@@ -60,6 +69,14 @@ public class ProfileController {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> delete(Principal principal){
+        int userId = getCurrentUserId(principal);
+
+        profileService.deleteProfile(userId);
+        return ResponseEntity.noContent().build();
     }
 
     /**
