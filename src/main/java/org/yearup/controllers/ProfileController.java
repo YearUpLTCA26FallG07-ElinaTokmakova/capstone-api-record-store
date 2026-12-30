@@ -44,7 +44,12 @@ public class ProfileController {
         return profile;
     }
 
-
+    /**
+     * Create profile
+     *
+     * @param profile empty profile set up in AuthenticationController during registration
+     * @return profile with userId only
+     */
     @PostMapping
     public ResponseEntity<Profile> createProfile(@RequestBody Profile profile) {
 
@@ -71,6 +76,12 @@ public class ProfileController {
         }
     }
 
+    /**
+     * Delete current user's profile
+     *
+     * @param principal currently logged-in user
+     * @return 204 no content
+     */
     @DeleteMapping
     public ResponseEntity<Void> delete(Principal principal){
         int userId = getCurrentUserId(principal);

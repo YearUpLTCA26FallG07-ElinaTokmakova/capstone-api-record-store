@@ -19,7 +19,7 @@ public class ProfileService {
     /**
      * Create user profile record when a user registers for an account
      *
-     * @param profile
+     * @param profile currently logged-in user
      * @return created profile
      */
     public Profile create(Profile profile) {
@@ -30,7 +30,7 @@ public class ProfileService {
      * Get profile
      *
      * @param userId currently logged-in user
-     * @return
+     * @return profile
      */
     public Profile getByUserId(int userId) {
         return profileRepository.findByUserId(userId);
@@ -94,8 +94,13 @@ public class ProfileService {
         return profileRepository.save(existing);
     }
 
+    /**
+     * Delete profile
+     *
+     * @param userId currently logged-in user
+     */
     public void deleteProfile(int userId) {
-        profileRepository.deleteById(userId);
+        profileRepository.deleteByUserId(userId);
     }
 
 }
