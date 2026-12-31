@@ -23,11 +23,21 @@ public class CategoryService {
     }
 
     public Category create(Category category) {
+        category.setCategoryId(0);
+        if (category.getName() == null
+                || category.getName().isBlank()) {
+            throw new IllegalArgumentException("Category name cannot be empty.");
+        }
         return categoryRepository.save(category);
     }
 
     public Category update(int categoryId, Category category) {
         Category existing = categoryRepository.findById(categoryId).orElseThrow();
+
+        if (category.getName() != null
+                || category.getName().isBlank()) {
+            throw new IllegalArgumentException("Category name cannot be empty.");
+        }
 
         if (category.getName() != null) {
             existing.setName(category.getName());
@@ -42,4 +52,5 @@ public class CategoryService {
     public void delete(int categoryId) {
         categoryRepository.deleteById(categoryId);
     }
+
 }
