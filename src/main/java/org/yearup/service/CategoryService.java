@@ -35,7 +35,7 @@ public class CategoryService {
         Category existing = categoryRepository.findById(categoryId).orElseThrow();
 
         if (category.getName() != null
-                || category.getName().isBlank()) {
+                && category.getName().isBlank()) {
             throw new IllegalArgumentException("Category name cannot be empty.");
         }
 
