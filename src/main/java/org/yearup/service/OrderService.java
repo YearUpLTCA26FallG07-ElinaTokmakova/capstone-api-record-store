@@ -14,6 +14,7 @@ import org.yearup.repository.ShoppingCartRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class OrderService {
@@ -55,8 +56,11 @@ public class OrderService {
         if (cart.getItems().isEmpty()) {
             throw new IllegalArgumentException("Cannot checkout when no items added.");
         }
-
+        // Do not check out if profile not found
         Profile profile = profileService.getByUserId(userId);
+        if (profile == null) {
+            throw new NoSuchElementException("Profile not found");
+        }
 
         // Create order and set values
         Order order = new Order();
@@ -80,7 +84,7 @@ public class OrderService {
         for (ShoppingCartItem item : cart.getItems().values()) {
             OrderLineItem orderLineItem = new OrderLineItem();
 
-            orderLineItem.setOrderId(order.getOrderId());
+            orderLineItem.setOrderId(saved.getOrderId());
             orderLineItem.setProductId(item.getProductId());
             orderLineItem.setSalesPrice(item.getProductPrice());
             orderLineItem.setQuantity(item.getQuantity());
