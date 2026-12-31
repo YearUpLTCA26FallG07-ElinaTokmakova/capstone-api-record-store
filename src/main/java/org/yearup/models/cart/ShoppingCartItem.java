@@ -48,6 +48,12 @@ public class ShoppingCartItem
         return this.product.getProductId();
     }
 
+    @JsonIgnore
+    public BigDecimal getProductPrice()
+    {
+        return this.product.getPrice();
+    }
+
     public BigDecimal getLineTotal()
     {
         BigDecimal basePrice = product.getPrice();
