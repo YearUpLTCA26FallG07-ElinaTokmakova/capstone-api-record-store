@@ -64,7 +64,11 @@ public class CategoriesController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        return categoryService.update(id, category);
+        try {
+            return categoryService.update(id, category);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 
 
