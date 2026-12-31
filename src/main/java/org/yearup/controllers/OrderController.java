@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 @RestController
-@RequestMapping("order")
+@RequestMapping("orders")
 @CrossOrigin
 public class OrderController {
 
@@ -44,17 +44,16 @@ public class OrderController {
      * Create new order from current shopping cart
      *
      * @param principal currently logged-in user
-     * @param cart      user's cart
-     * @return order body and 201 created
+     * @return order body and 200 OK
      */
-    @PostMapping
-    public ResponseEntity<Order> create(Principal principal,
-                                               ShoppingCart cart) {
+    @PostMapping("checkout")
+    public ResponseEntity<Order> create(Principal principal) {
+
         int userId = getCurrentUserId(principal);
 
         try {
             Order order = orderService.checkout(userId);
-            return ResponseEntity.status(HttpStatus.CREATED).body(order);
+            return ResponseEntity.ok(order);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }

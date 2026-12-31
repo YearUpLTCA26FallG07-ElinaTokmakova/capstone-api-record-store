@@ -26,7 +26,7 @@ public class OrderLineItem {
     private int quantity;
 
     @Column(name = "discount")
-    private BigDecimal discount;
+    private BigDecimal discount = BigDecimal.ZERO;
 
     public OrderLineItem() {
     }

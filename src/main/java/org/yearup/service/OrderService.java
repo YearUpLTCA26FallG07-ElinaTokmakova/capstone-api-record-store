@@ -1,5 +1,6 @@
 package org.yearup.service;
 
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import org.yearup.models.cart.ShoppingCart;
 import org.yearup.models.cart.ShoppingCartItem;
@@ -29,6 +30,12 @@ public class OrderService {
         this.profileService = profileService;
     }
 
+    /**
+     * Find all order for current user
+     *
+     * @param userId received from controller
+     * @return list of all orders or empty list (200 OK)
+     */
     public List<Order> getOrdersByUserId(int userId) {
         return orderRepository.findByUserId(userId);
     }
@@ -40,6 +47,7 @@ public class OrderService {
      * @param userId currently logged-in user
      * @return created order
      */
+    @Transactional
     public Order checkout(int userId) {
 
         ShoppingCart cart = shoppingCartService.getByUserId(userId);
@@ -66,6 +74,8 @@ public class OrderService {
         LocalDateTime date = LocalDateTime.now();
         order.setDate(date);
 
+        Order saved = orderRepository.save(order);
+
         // Create order line items
         for (ShoppingCartItem item : cart.getItems().values()) {
             OrderLineItem orderLineItem = new OrderLineItem();
@@ -74,11 +84,13 @@ public class OrderService {
             orderLineItem.setProductId(item.getProductId());
             orderLineItem.setSalesPrice(item.getProductPrice());
             orderLineItem.setQuantity(item.getQuantity());
+
+            orderLineItemRepository.save(orderLineItem);
         }
 
         shoppingCartService.clearCart(userId);
 
-        return orderRepository.save(order);
+        return saved;
     }
 
 }
