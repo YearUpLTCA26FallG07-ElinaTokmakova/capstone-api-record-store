@@ -44,16 +44,16 @@ public class OrderController {
      * Create new order from current shopping cart
      *
      * @param principal currently logged-in user
-     * @return order body and 200 OK
+     * @return order body and 201 Created
      */
-    @PostMapping("checkout")
+    @PostMapping
     public ResponseEntity<Order> create(Principal principal) {
 
         int userId = getCurrentUserId(principal);
 
         try {
             Order order = orderService.checkout(userId);
-            return ResponseEntity.ok(order);
+            return ResponseEntity.status(HttpStatus.CREATED).body(order);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
