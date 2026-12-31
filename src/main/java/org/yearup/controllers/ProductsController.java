@@ -49,8 +49,12 @@ public class ProductsController
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Product> addProduct(@RequestBody Product product)
     {
-        Product saved = productService.create(product);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        try {
+            Product saved = productService.create(product);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException((HttpStatus.BAD_REQUEST), e.getMessage());
+        }
     }
 
     @PutMapping("{id}")

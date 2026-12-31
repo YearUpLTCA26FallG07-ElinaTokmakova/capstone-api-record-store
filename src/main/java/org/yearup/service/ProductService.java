@@ -38,12 +38,37 @@ public class ProductService {
 
     public Product create(Product product) {
         product.setProductId(0);
+
+        validateProductFields(product);
+
         return productRepository.save(product);
     }
 
     public Product update(int productId, Product product) {
         Product existing = productRepository.findById(productId).orElseThrow();
 
+        validateProductFields(product);
+
+        existing.setName(product.getName());
+        existing.setPrice(product.getPrice());
+        existing.setCategoryId(product.getCategoryId());
+        existing.setDescription(product.getDescription());
+        existing.setSubCategory(product.getSubCategory());
+        existing.setStock(product.getStock());
+        existing.setFeatured(product.isFeatured());
+        existing.setImageUrl(product.getImageUrl());
+
+        return productRepository.save(existing);
+    }
+
+    public void delete(int productId) {
+        productRepository.deleteById(productId);
+    }
+
+    /**
+     * Helper method: Validates product fields for creating and updating
+     */
+    public void validateProductFields(Product product) {
         // Check name
         if (product.getName() == null
                 || product.getName().isBlank()) {
@@ -83,20 +108,5 @@ public class ProductService {
                 || product.getImageUrl().isBlank()) {
             throw new IllegalArgumentException("Product imageUrl cannot be empty.");
         }
-
-        existing.setName(product.getName());
-        existing.setPrice(product.getPrice());
-        existing.setCategoryId(product.getCategoryId());
-        existing.setDescription(product.getDescription());
-        existing.setSubCategory(product.getSubCategory());
-        existing.setStock(product.getStock());
-        existing.setFeatured(product.isFeatured());
-        existing.setImageUrl(product.getImageUrl());
-
-        return productRepository.save(existing);
-    }
-
-    public void delete(int productId) {
-        productRepository.deleteById(productId);
     }
 }
