@@ -50,7 +50,11 @@ public class ProfileController {
      * @return profile with userId only
      */
     @PostMapping
-    public ResponseEntity<Profile> createProfile(@RequestBody Profile profile) {
+    public ResponseEntity<Profile> createProfile(Principal principal,
+                                                 @RequestBody Profile profile) {
+
+        int userId = getCurrentUserId(principal);
+        profile.setUserId(userId);
 
         Profile saved = profileService.create(profile);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
