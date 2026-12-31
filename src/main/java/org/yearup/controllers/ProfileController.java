@@ -10,6 +10,7 @@ import org.yearup.service.ProfileService;
 import org.yearup.service.UserService;
 
 import java.security.Principal;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("profile")
@@ -76,6 +77,8 @@ public class ProfileController {
             return profileService.updateProfile(userId, profile);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        } catch (NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
     }
 
