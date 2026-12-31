@@ -22,21 +22,7 @@ There are two frontends for this API, in separate repos: `capstone-new-ui`, a ne
 - Each cart item becomes one order line item.
 - Checking out with an empty cart gives a `400` error.
 
-## Example response (`POST /orders`, 201 Created)
-```json
-{
-  "orderId": 42,
-  "userId": 1,
-  "date": "2026-12-31T01:44:27",
-  "address": "789 Oak Avenue",
-  "city": "Dallas",
-  "state": "TX",
-  "zip": "75051",
-  "shippingAmount": 0
-}
-```
-
-# Interesting code: `OrderService.checkout()`
+# Interesting piece of code: `OrderService.checkout()`
 
 Checkout is the most interesting part of this project because it works with several tables at once:
 
