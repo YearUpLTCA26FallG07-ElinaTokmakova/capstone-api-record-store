@@ -1,0 +1,647 @@
+type: collection.insomnia.rest/5.0
+schema_version: '5.1'
+name: capstone-recordshop
+meta:
+  id: wrk_861942b153864bd2bfe270a551e85330
+  created: 1798704087119
+  modified: 1798704087119
+  description: ''
+collection:
+- name: Authentication
+  meta:
+    id: fld_b7baa3565b24f20ae4b029e04416c902
+    created: 1798323265881
+    modified: 1798662907566
+    sortKey: -1000
+    description: ''
+  children:
+  - url: " http://localhost:8080/register"
+    name: register new user
+    meta:
+      id: req_40955c6040624db0801c041a775e657d
+      created: 1798323307041
+      modified: 1798666288048
+      isPrivate: false
+      description: ''
+      sortKey: -1798323307041
+    method: POST
+    body:
+      mimeType: application/json
+      text: "{\n\t\"username\": \"elina-2\", \n\t\"password\": \"password\",\n\t\"confirmPassword\": \"password\",\n\t\"role\": \"ROLE_USER\"\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYSIsImF1dGgiOiJST0xFX1VTRVIsRkFDVE9SX1BBU1NXT1JEIiwiZXhwIjoxNzk4Njc2NjU3fQ.OJrvWIvJ5oa8BOHcyLu9cB0cOtr4udDW0Yh2dqO6I60WEUuvWmNoRSX-O1-gHH1gLiDG_25BO5uApgaJtPeE2A
+  - url: " http://localhost:8080/login"
+    name: Get current user's profile
+    meta:
+      id: req_f3b5e093f5144737b1c8a400f2e3c54b
+      created: 1798326573782
+      modified: 1798696669917
+      isPrivate: false
+      description: ''
+      sortKey: -1798183934998
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+            "username": "george",
+            "password": "password"
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYSIsImF1dGgiOiJST0xFX1VTRVIsRkFDVE9SX1BBU1NXT1JEIiwiZXhwIjoxNzk4Njc2NjU3fQ.OJrvWIvJ5oa8BOHcyLu9cB0cOtr4udDW0Yh2dqO6I60WEUuvWmNoRSX-O1-gHH1gLiDG_25BO5uApgaJtPeE2A
+- name: Categories
+  meta:
+    id: fld_3c0d5a9d160ad8e5c76e0bb76f7ca171
+    created: 1798326888948
+    modified: 1798481889987
+    sortKey: -2000
+    description: ''
+  children:
+  - url: http://localhost:8080/categories
+    name: get all categories
+    meta:
+      id: req_832eeed7a05f4735983816832c0d47be
+      created: 1798326891223
+      modified: 1798326900263
+      isPrivate: false
+      description: ''
+      sortKey: -1798326891223
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: http://localhost:8080/categories/:id
+    name: get category by id
+    meta:
+      id: req_58d9daa8cf894367888bdaee4e2e3892
+      created: 1798332398229
+      modified: 1798479950680
+      isPrivate: false
+      description: ''
+      sortKey: -1798326573332
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '4'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: http://localhost:8080/categories
+    name: add category - admin only
+    meta:
+      id: req_0ad872d1dd93440ea43be0a926bf1b74
+      created: 1798478559750
+      modified: 1798479943922
+      isPrivate: false
+      description: ''
+      sortKey: -1798326732277.5
+    method: POST
+    body:
+      mimeType: application/json
+      text: "{\n\t\"name\": \"test\",\n\t\"description\": \"blablabla\"\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: http://localhost:8080/categories/:id
+    name: update category - admin only
+    meta:
+      id: req_320d4c83f4f641288e6f4c8fd65e8a8f
+      created: 1798478657654
+      modified: 1798479973973
+      isPrivate: false
+      description: ''
+      sortKey: -1798326414386.5
+    method: PUT
+    body:
+      mimeType: application/json
+      text: "{\n\t\"name\": \"blabla\",\n\t\"description\": \"blablabla\"\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '4'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: http://localhost:8080/categories/:id
+    name: delete category - admin only
+    meta:
+      id: req_5880dc3de6054759b793213f121006ed
+      created: 1798478677749
+      modified: 1798478681014
+      isPrivate: false
+      description: ''
+      sortKey: -1798326334913.75
+    method: DELETE
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '4'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: http://localhost:8080/categories/:id/products
+    name: get products in a category
+    meta:
+      id: req_a705337ad45c4ebba8785b55691915c1
+      created: 1798478692673
+      modified: 1798691408025
+      isPrivate: false
+      description: ''
+      sortKey: -1798326295177.375
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '2'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+- name: Products
+  meta:
+    id: fld_e603eed40745e9d463c8e231ea1a81c3
+    created: 1798326252874
+    modified: 1798481900021
+    sortKey: -3000
+    description: ''
+  children:
+  - url: " http://localhost:8080/products/:id"
+    name: get product by product id
+    meta:
+      id: req_d30cc1f2ba074068bbb9d61faed22987
+      created: 1798328171379
+      modified: 1798485304267
+      isPrivate: false
+      description: ''
+      sortKey: -1798323675491
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '65'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: " http://localhost:8080/products"
+    name: search / list products
+    meta:
+      id: req_e9fe5a7db95d4e678814e1b3139f1ea9
+      created: 1798331420122
+      modified: 1798482397033
+      isPrivate: false
+      description: ''
+      sortKey: -1798324044141
+    method: GET
+    parameters:
+    - name: cat
+      value: '3'
+      description: ''
+      disabled: true
+    - name: minPrice
+      value: '24.99'
+      description: ''
+      disabled: true
+    - name: maxPrice
+      value: '100'
+      description: ''
+      disabled: true
+    - name: subCategory
+      value: ''
+      description: ''
+      disabled: true
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: " http://localhost:8080/products"
+    name: add product - admin only
+    meta:
+      id: req_db80b612ce174a97b983487b9c703f3e
+      created: 1798482007199
+      modified: 1798482375308
+      isPrivate: false
+      description: ''
+      sortKey: -1798323675591
+    method: POST
+    body:
+      mimeType: application/json
+      text: "{\n\t\"name\": \"Vinyl\",\n\t\"price\": 499.99,\n\t\"categoryId\": 1,\n\t\"description\": \"blablabla\",\n\t\"subCategory\": \"Pop\",\n\t\"stock\": 50,\n\t\"featured\": false,\n\t\"imageUrl\": \"vinyl.jpg\"\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: " http://localhost:8080/products/:id"
+    name: update product - admin only
+    meta:
+      id: req_a605438722cb4cc8a06cc453b3c56c9d
+      created: 1798482442543
+      modified: 1798485296639
+      isPrivate: false
+      description: ''
+      sortKey: -1798323491266
+    method: PUT
+    body:
+      mimeType: application/json
+      text: "{\n\t\"name\": \"CD\",\n\t\"price\": 0.01,\n\t\"categoryId\": 1,\n\t\"description\": \"blablabladjrnjkdg\",\n\t\"subCategory\": \"Pop\",\n\t\"stock\": 50,\n\t\"imageUrl\": \"vinyl.jpg\",\n\t\"featured\": false\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '65'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+  - url: " http://localhost:8080/products/:id"
+    name: delete product - admin only
+    meta:
+      id: req_c79ce270ae794aa5ab768517df306eb4
+      created: 1798484676327
+      modified: 1798485894078
+      isPrivate: false
+      description: ''
+      sortKey: -1798323399153.5
+    method: DELETE
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: id
+      value: '66'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYS1hZG1pbiIsImF1dGgiOiJST0xFX0FETUlOLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODU4Nzg2OH0.FVhcZsq5YpqXWALQU1TNJiisk4cPxbSEDocM31J0z0OnAj5vSxPZRrdncCBavSNfS9W3UGGkPjx3aTr8UOeqvQ
+- name: Shopping Cart
+  meta:
+    id: fld_cff3cdabb29c99908cf4188f4bd0d62a
+    created: 1798520031881
+    modified: 1798696691929
+    sortKey: -4000
+    description: ''
+  children:
+  - url: " http://localhost:8080/cart/products/:productId"
+    name: add product to cart
+    meta:
+      id: req_f63b120bde4b4bb3b98babacb6755ef2
+      created: 1798520036673
+      modified: 1798699471282
+      isPrivate: false
+      description: ''
+      sortKey: -1798520036673
+    method: POST
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: productId
+      value: " in "
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJnZW9yZ2UiLCJhdXRoIjoiUk9MRV9VU0VSLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODgwNDY3M30.gWVCzpPPAhwOYpVHhxAST-Dz0ZGZ0o4pZ3_c5KfyrA1DBYJFBtZwY-Vz0Jq6u15U5u-genP6qgr74BJTvaPLLw
+  - url: " http://localhost:8080/cart"
+    name: get current user's cart
+    meta:
+      id: req_f8e26de0a3534cc58a2b712fa94af553
+      created: 1798521992759
+      modified: 1798691420736
+      isPrivate: false
+      description: ''
+      sortKey: -1798520036773
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJnZW9yZ2UiLCJhdXRoIjoiUk9MRV9VU0VSLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODgwNDY3M30.gWVCzpPPAhwOYpVHhxAST-Dz0ZGZ0o4pZ3_c5KfyrA1DBYJFBtZwY-Vz0Jq6u15U5u-genP6qgr74BJTvaPLLw
+  - url: " http://localhost:8080/cart"
+    name: clear cart
+    meta:
+      id: req_c2902d25e4024ffbb470a75c1e2fb340
+      created: 1798568460531
+      modified: 1798568463512
+      isPrivate: false
+      description: ''
+      sortKey: -1798520012583.75
+    method: DELETE
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJnZW9yZ2UiLCJhdXRoIjoiUk9MRV9VU0VSLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODgwNDY3M30.gWVCzpPPAhwOYpVHhxAST-Dz0ZGZ0o4pZ3_c5KfyrA1DBYJFBtZwY-Vz0Jq6u15U5u-genP6qgr74BJTvaPLLw
+  - url: " http://localhost:8080/cart/products/:productId"
+    name: update cart item quantity
+    meta:
+      id: req_3f0cc39bc49b4682a0f014b1d9240064
+      created: 1798572332098
+      modified: 1798586589214
+      isPrivate: false
+      description: ''
+      sortKey: -1798520028643.25
+    method: PUT
+    body:
+      mimeType: application/json
+      text: "{\n\t\"quantity\": 1\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    pathParameters:
+    - name: productId
+      value: '1'
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJnZW9yZ2UiLCJhdXRoIjoiUk9MRV9VU0VSLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODgwNDY3M30.gWVCzpPPAhwOYpVHhxAST-Dz0ZGZ0o4pZ3_c5KfyrA1DBYJFBtZwY-Vz0Jq6u15U5u-genP6qgr74BJTvaPLLw
+- name: Profile
+  meta:
+    id: fld_479fe5593f7d7d7d630270d29e2861e5
+    created: 1798587163430
+    modified: 1798696635802
+    sortKey: -5000
+    description: ''
+  children:
+  - url: http://localhost:8080/profile
+    name: get current user's profile
+    meta:
+      id: req_92e0005fec124882b2c059c81b688615
+      created: 1798587185542
+      modified: 1798657599791
+      isPrivate: false
+      description: ''
+      sortKey: -1798587185542
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYSIsImF1dGgiOiJST0xFX1VTRVIsRkFDVE9SX1BBU1NXT1JEIiwiZXhwIjoxNzk4Nzk5Njc5fQ.ZVyK7dQRtmpKN7c-pFvGKV75MjgoHUKUCqWfuBXr9C9-ocTjsEnNa3Ta5OMNiYcmXGfI9BnE1BKeiJH-Io8eMw
+  - url: http://localhost:8080/profile
+    name: update current user's profile
+    meta:
+      id: req_eeeb8408b92848a6bd68a46837fed0e8
+      created: 1798587210145
+      modified: 1798664269897
+      isPrivate: false
+      description: ''
+      sortKey: -1798553611107.5
+    method: PUT
+    body:
+      mimeType: application/json
+      text: "{\n\t\"firstName\": \"Elina\",\n\t\"lastName\": \"T\"\n}"
+    headers:
+    - name: Content-Type
+      value: application/json
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYSIsImF1dGgiOiJST0xFX1VTRVIsRkFDVE9SX1BBU1NXT1JEIiwiZXhwIjoxNzk4Nzk5Njc5fQ.ZVyK7dQRtmpKN7c-pFvGKV75MjgoHUKUCqWfuBXr9C9-ocTjsEnNa3Ta5OMNiYcmXGfI9BnE1BKeiJH-Io8eMw
+  - url: http://localhost:8080/profile
+    name: delete current user's profile
+    meta:
+      id: req_515abbf5112f423faa80b5e8d43d344a
+      created: 1798665599700
+      modified: 1798665629976
+      isPrivate: false
+      description: ''
+      sortKey: -1798665599700
+    method: DELETE
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGluYSIsImF1dGgiOiJST0xFX1VTRVIsRkFDVE9SX1BBU1NXT1JEIiwiZXhwIjoxNzk4Nzk5Njc5fQ.ZVyK7dQRtmpKN7c-pFvGKV75MjgoHUKUCqWfuBXr9C9-ocTjsEnNa3Ta5OMNiYcmXGfI9BnE1BKeiJH-Io8eMw
+- name: Orders
+  meta:
+    id: fld_9c5e79ab0138c9b513f21b6e20e57842
+    created: 1798691492881
+    modified: 1798696684214
+    sortKey: -6000
+    description: ''
+  children:
+  - url: http://localhost:8080/orders
+    name: get all orders for current user
+    meta:
+      id: req_677b6264068d4cc9b5e7610396592d80
+      created: 1798691495616
+      modified: 1798699317681
+      isPrivate: false
+      description: ''
+      sortKey: -1798691495616
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJnZW9yZ2UiLCJhdXRoIjoiUk9MRV9VU0VSLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODgwNDY3M30.gWVCzpPPAhwOYpVHhxAST-Dz0ZGZ0o4pZ3_c5KfyrA1DBYJFBtZwY-Vz0Jq6u15U5u-genP6qgr74BJTvaPLLw
+  - url: http://localhost:8080/orders
+    name: create new order and checkout
+    meta:
+      id: req_a23a561ebd0741b38224548ffaf4c346
+      created: 1798696156687
+      modified: 1798699342952
+      isPrivate: false
+      description: ''
+      sortKey: -1798678547658
+    method: POST
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+    authentication:
+      type: bearer
+      disabled: false
+      token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJnZW9yZ2UiLCJhdXRoIjoiUk9MRV9VU0VSLEZBQ1RPUl9QQVNTV09SRCIsImV4cCI6MTc5ODgwNDY3M30.gWVCzpPPAhwOYpVHhxAST-Dz0ZGZ0o4pZ3_c5KfyrA1DBYJFBtZwY-Vz0Jq6u15U5u-genP6qgr74BJTvaPLLw
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_dc6dccf469ff1abe1cb9c3b20ba8dd4269191862
+    created: 1798323265883
+    modified: 1798323265883
+environments:
+  name: Base Environment
+  meta:
+    id: env_dc6dccf469ff1abe1cb9c3b20ba8dd4269191862
+    created: 1798323265882
+    modified: 1798323265882
+    isPrivate: false
