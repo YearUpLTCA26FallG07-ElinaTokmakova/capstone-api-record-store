@@ -1,9 +1,6 @@
 package org.yearup.models.order;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 
@@ -12,11 +9,12 @@ import java.math.BigDecimal;
 public class OrderLineItem {
 
     @Id
-    @Column(name = "order_id", nullable = false)
-    private int orderId;
-
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_line_item_id", nullable = false)
     private int orderLineItemId;
+
+    @Column(name = "order_id", nullable = false)
+    private int orderId;
 
     @Column(name = "product_id", nullable = false)
     private int productId;

@@ -11,11 +11,11 @@ public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id", nullable = false)
-    private int userId;
-
     @Column(name = "order_id", nullable = false)
     private int orderId;
+
+    @Column(name = "user_id", nullable = false)
+    private int userId;
 
     @Column(name = "date", nullable = false)
     private LocalDateTime date;
@@ -33,7 +33,7 @@ public class Order {
     private String zip;
 
     @Column(name = "shipping_amount", nullable = false)
-    private BigDecimal shippingAmount;
+    private BigDecimal shippingAmount = new BigDecimal("7.99");
 
     public Order() {
     }
@@ -111,5 +111,20 @@ public class Order {
 
     public void setShippingAmount(BigDecimal shippingAmount) {
         this.shippingAmount = shippingAmount;
+    }
+
+    /**
+     * Helper method: Check for free shipping
+     * If cart subtotal equal or over $100 -> free, if less -> $7.99
+     *
+     * @return shipping amount
+     */
+    public BigDecimal checkForFreeShipping(BigDecimal cartSubtotal) {
+
+        if (cartSubtotal.compareTo(new BigDecimal("100.00")) >= 0) {
+            this.shippingAmount = BigDecimal.ZERO;
+        }
+
+        return shippingAmount;
     }
 }

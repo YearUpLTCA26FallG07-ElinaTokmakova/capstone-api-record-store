@@ -1,8 +1,10 @@
 package org.yearup.controllers;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.yearup.models.cart.ShoppingCart;
 import org.yearup.models.order.Order;
 import org.yearup.models.user.User;
 import org.yearup.service.OrderService;
@@ -10,9 +12,10 @@ import org.yearup.service.UserService;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
-@RequestMapping("orders")
+@RequestMapping("order")
 @CrossOrigin
 public class OrderController {
 
@@ -38,13 +41,25 @@ public class OrderController {
     }
 
     /**
-     * Converts the current user's shopping cart into a new order.
-     * Creates a record in the orders table and one order line item per cart item, then clears the cart.
-     * No request body required.
+     * Create new order from current shopping cart
+     *
+     * @param principal currently logged-in user
+     * @param cart      user's cart
+     * @return order body and 201 created
      */
-//    @PostMapping
-//
-//    public Order
+    @PostMapping
+    public ResponseEntity<Order> create(Principal principal,
+                                               ShoppingCart cart) {
+        int userId = getCurrentUserId(principal);
+
+        try {
+            Order order = orderService.checkout(userId);
+            return ResponseEntity.status(HttpStatus.CREATED).body(order);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     /**
      * Helper method: Get user id for currently logged-in user
      *
